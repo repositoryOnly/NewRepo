@@ -23,11 +23,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add source-images/candidates source-images/acquisition_manifest.csv
+          git fetch origin main
+          git reset --mixed origin/main
+          git add source-images/candidates
           if ! git diff --cached --quiet; then
-            git commit -m "Add downloaded product images named by SKU"
-            git pull --rebase origin main
-            git push
+            git commit -m "Add downloaded product image candidates named by SKU"
+            git push origin HEAD:main
           fi
       - uses: actions/upload-artifact@v4
         with:
