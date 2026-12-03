@@ -7,7 +7,7 @@ on:
       - "scripts/acquire_product_images.py"
       - ".github/workflows/acquire-product-images.yml"
 permissions:
-  contents: read
+  contents: write
 jobs:
   acquire:
     runs-on: ubuntu-latest
@@ -19,6 +19,15 @@ jobs:
           python-version: "3.12"
       - name: Search and download candidate product photos
         run: python scripts/acquire_product_images.py
+      - name: Commit downloaded images to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source-images/candidates source-images/acquisition_manifest.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "Add downloaded product images named by SKU"
+            git push
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: refgroup-image-acquisition-candidates
