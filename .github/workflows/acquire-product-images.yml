@@ -26,6 +26,7 @@ jobs:
           git add source-images/candidates source-images/acquisition_manifest.csv
           if ! git diff --cached --quiet; then
             git commit -m "Add downloaded product images named by SKU"
+            git pull --rebase origin main
             git push
           fi
       - uses: actions/upload-artifact@v4
