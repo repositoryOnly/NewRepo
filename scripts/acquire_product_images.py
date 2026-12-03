@@ -38,6 +38,8 @@ def main():
  rows=list(csv.DictReader(open("data/products.csv",encoding="utf-8-sig")))
  log=[]
  for n,row in enumerate(rows,1):
+  sku_num=int(row["sku"])
+  row["sku"]=str(sku_num).zfill(5 if sku_num < 100000 else 8)
   name=row["product_name"]; ids=ids_for(name)
   rec={**row,"search_query":"","source_page":"","image_url":"","file":"","status":"No candidate","rights_status":"Unverified"}
   if not ids:
