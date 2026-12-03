@@ -1,6 +1,11 @@
 name: Acquire product image candidates
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "data/products.csv"
+      - "scripts/acquire_product_images.py"
+      - ".github/workflows/acquire-product-images.yml"
 permissions:
   contents: read
 jobs:
