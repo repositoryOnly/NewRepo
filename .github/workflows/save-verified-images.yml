@@ -1,6 +1,11 @@
 name: Save verified product images
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "data/verified_image_sources.csv"
+      - "scripts/save_verified_images.py"
+      - ".github/workflows/save-verified-images.yml"
 permissions:
   contents: write
 jobs:
