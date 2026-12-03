@@ -42,16 +42,15 @@ def main():
   row["sku"]=str(sku_num).zfill(5 if sku_num < 100000 else 8)
   name=row["product_name"]; ids=ids_for(name)
   rec={**row,"search_query":"","source_page":"","image_url":"","file":"","status":"No candidate","rights_status":"Unverified"}
-  if not ids:
-   rec["status"]="Manual search required: no unique model identifier";log.append(rec);continue
-  q='"'+ids[0]+'" '+name;rec["search_query"]=q
+  q=('"'+ids[0]+'" ' if ids else '"')+name+('"' if not ids else '')
+  rec["search_query"]=q
   try:
    for title,page,desc in search(q):
-    if not any(i.lower() in (title+" "+desc).lower() for i in ids):continue
+    if ids and not any(i.lower() in (title+" "+desc).lower() for i in ids):continue
     raw,ct=get(page)
     p=Meta();p.feed(raw.decode("utf-8","ignore"))
     page_text=" ".join([title,desc," ".join(p.t),*p.m.values()])
-    if not any(i.lower() in page_text.lower() for i in ids):continue
+    if ids and not any(i.lower() in page_text.lower() for i in ids):continue
     imgurl=p.m.get("og:image") or p.m.get("twitter:image")
     if not imgurl:continue
     imgurl=urllib.parse.urljoin(page,imgurl); data,ict=get(imgurl)
@@ -61,7 +60,7 @@ def main():
     f=OUT/(row["sku"]+ext);f.write_bytes(data)
     rec.update({"source_page":page,"image_url":imgurl,"file":str(f),"status":"Candidate downloaded; visual verification required"})
     break
-   if rec["status"]=="No candidate":rec["status"]="No exact identifier candidate found"
+   if rec["status"]=="No candidate":rec["status"]="No matching image candidate found"
   except Exception as e:rec["status"]="Acquisition error: "+str(e)[:160]
   log.append(rec);print(f"{n}/{len(rows)} {row['sku']}: {rec['status']}",flush=True);time.sleep(1)
  with open("source-images/acquisition_manifest.csv","w",newline="",encoding="utf-8") as f:
