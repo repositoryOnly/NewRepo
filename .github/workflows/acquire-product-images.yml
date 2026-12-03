@@ -1,0 +1,24 @@
+name: Acquire product image candidates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Search and download candidate product photos
+        run: python scripts/acquire_product_images.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refgroup-image-acquisition-candidates
+          path: |
+            source-images/candidates/
+            source-images/acquisition_manifest.csv
+          if-no-files-found: warn
+          retention-days: 14
